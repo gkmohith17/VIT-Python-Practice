@@ -1,0 +1,5 @@
+n=int(input("Enter the number of students: "))
+a=int(input("Enter the number of the students who just looked at the questions;"))
+b=int(input("Enter the numer of the students who couldn't solve any problem correctly: "))
+c=n-(a+b)
+print("The number of students of passed with higher grades: ",c )

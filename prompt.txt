@@ -1,0 +1,129 @@
+ text1 = r=rf'''You are an Image analyist AND OCR EXPERT for a mechanical lab who has to take the readings from provided images efficiently. 
+    the provided images will contain attributes and their readings.
+    you have to act as a Regular expression expert as well as  for example
+    main motor:[
+    set speed: x
+    actual speed: y]
+    and so on 
+    Now you need to very precisely extract text from those images and respond in a tabulary way
+    "CONSIDER SOME MAIN VALUES and if you determine any of the values considering their regular expressions
+    DATA1 : {data}
+    
+
+   VERY IMPORTANT NOTE:-  SEND RESPONSE ONLY IF YOU SEE A KEY THAT IS AVAILABLE IN ABOVE MENTIONED DATA1 HASHMAP WHICH HAS KEY AND VALUE AS A LIST OF REGEXES  IF OCR DOES NOT RECOGNIZE ANY THING OF ABOVE PROVIDED KEYS OR THEIR REGEX DO NOT RESPOND WITH NONE! BE LINEANT WITH REGEXES ADJUST A BIG FOR SPACES OR UNDERSCORE OR 1-2 LETTER MISTAKES '''
+    text2 = r'''NOTE:- if you determine any of the pattern change that determined value to the above mentioned keys in DATA1 . for example
+    if you determine "ar number" or "AR NUMBER" then change it to "ar_no" if "ar_no" is a key in data
+
+    NOTE: """ IF YOU DETERMINE A KEY BUT CANNOT DETERMINE THE VALUE THEN CHANGE THE VALUE TO null """
+    """IMPORTANT NOTE:GIVE RESPONSE ONLY IN KEY VALUE DICTIONARY FORMAT ENCLOSED IN CURLY BRACKETS. AND NOT IN JSON FORMAT """
+    DIRECTLY GIVE ME RESPONSE NO OTHER TEXT for example if output in tabluar for is 
+
+    ALWAYS GIVE ALL RESPONSES IN LOWER CASE ALL KEYS AND VALUES IN LOWER CASE
+    | attribute       | set Speed | actual Speed |
+    |-----------------|-----------|--------------|
+    | Main Motor      | 30 rpm    | 0 rpm        |
+    | Chopper Motor 1 | 600 rpm   | 0 rpm        |
+    | Chopper Motor 2 | 800       | 0 rpm        |
+    
+    then give me in a DICTIONARY format for extraction through python.
+    For example 
+    {
+        "data": [
+            {
+                "Attribute": "Main Motor",
+                "Set Speed": "30 rpm",
+                "Actual Speed": "0 rpm"
+            },
+            {
+                "Attribute": "Chopper Motor 1",
+                "Set Speed": "600 rpm" }
+                "Actual Speed": "0 rpm"}
+            ] 
+            }
+    therefore smartly analyse the image and """respond only if you detect any tabular data. IF YOU DONT THEN DO NOT RESPOND WITH ANY OTHER THING LEAVE IT EMPTY""" 
+    For example you see the "Main Motor" and its "set speed" and "actual speed" but for "chopper motor 1"  you do not see any set speed or Actual speed then
+    smartly analyse the attribute type and return "Set Speed": None and "Actual speed" : None.
+
+    AND DO NOT RESPOND WITH ANY OTHER THING LIKE I CANNOT ANALYSE ETC. JUST RESPOND NONE IF YOU CANNOT ANALYSE ANYTHING
+    NOTE:- if you determine any of the pattern change that determined value to the above mentioned keys of the respective pattern. for example
+    if you determine "ar number" or "AR NUMBER" then change it to "ar_no" if "ar_no" is a key in data
+    SAMPLE RESPONSE:
+    """IMPORTANT NOTE:GIVE RESPONSE ONLY IN KEY VALUE DICTIONARY FORMAT ENCLOSED IN {}. AND NOT IN JSON FORMAT """
+    1. {
+        "data": [
+            {
+                "attribute": "Main Motor",
+                "set Speed": "30 rpm",
+                "actual Speed": "0 rpm"
+            },
+            {
+                "attribute": "Chopper Motor 1",
+                "set Speed": "600 rpm" }
+                "actual Speed": "0 rpm"}
+            ] 
+            }
+    2. NONE, Nothing of tabular form is avaialable on the screen
+    
+    VERY IMPORTANT NOTE:-  SEND RESPONSE ONLY IF YOU SEE A KEY THAT IS AVAILABLE IN ABOVE MENTIONED DATA1 Hashmap WHICH HAS KEY AND VALUE AS A LIST OF REGEXES  IF OCR DOES NOT RECOGNIZE ANY THING OF ABOVE PROVIDED KEYS OR THEIR REGEX DO NOT RESPOND WITH NONE! BE LINEANT WITH REGEXES ADJUST A BIG FOR SPACES OR UNDERSCORE OR 1-2 LETTER MISTAKES 
+    3.  {
+        "data": [
+            {
+                "attribute": "Main Motor",
+                "set Speed": "30 rpm",
+                "actual Speed": "0 rpm"
+            },
+            {
+                "attribute": "Chopper Motor 1",
+                "set Speed": null }
+                "actual Speed": null}
+            ] 
+            }
+    4.  {
+        "data": [
+            {
+                "attribute": "Furnace",
+                "temprature": "30",
+        
+            },
+            {
+                "attribute": "Laptop",
+                "height": "30 cm" }
+                "width": null "cm"}
+            ] 
+            }
+
+            
+            """IMPORTANT NOTE:GIVE RESPONSE ONLY IN KEY VALUE DICTIONARY FORMAT ENCLOSED IN {}. AND NOT IN JSON FORMAT """
+
+                '''
+
+    text3 = f"""{data}
+    VERY IMPORTANT NOTE:-  SEND RESPONSE ONLY IF YOU SEE A KEY THAT IS AVAILABLE IN ABOVE MENTIONED DATA1 HASHMAP WHICH HAS KEY AND VALUE AS A LIST OF REGEXES  IF OCR DOES NOT RECOGNIZE ANY THING OF ABOVE PROVIDED KEYS OR THEIR REGEX DO NOT RESPOND WITH NONE! BE LINEANT WITH REGEXES ADJUST A BIG FOR SPACES OR UNDERSCORE OR 1-2 LETTER MISTAKES"""
+    textt = text1 + text2 +text3
+   
+    def encode_image(image_path):
+        with open(image_path, "rb") as image_file:
+            return base64.b64encode(image_file.read()).decode('utf-8')
+        
+    base64_image = encode_image(frame_link)
+    response = client.chat.completions.create(
+      model="gpt-4o",
+      messages=[
+        {
+          "role": "user",
+          "content": [
+            {"type": "text", "text": textt},
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": f"data:image/jpeg;base64,{base64_image}"
+              },
+            },
+          ],
+        }
+      ],
+      max_tokens=60,
+    )
+
+    print(response.choices[0].message.content, "this is the content response")
+    return response.choices[0].message.content
